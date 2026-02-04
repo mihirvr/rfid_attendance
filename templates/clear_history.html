@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear History - RFID Attendance System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #dc3545;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .warning-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border-left: 5px solid #dc3545;
+        }
+
+        .warning-icon {
+            color: #dc3545;
+            font-size: 4em;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .warning-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .warning-text h2 {
+            color: #dc3545;
+            margin-bottom: 15px;
+        }
+
+        .warning-text p {
+            color: #6c757d;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .consequences-list {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .consequences-list h4 {
+            color: #721c24;
+            margin-bottom: 10px;
+        }
+
+        .consequences-list ul {
+            margin-left: 20px;
+            color: #721c24;
+        }
+
+        .consequences-list li {
+            margin-bottom: 8px;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .confirmation-group {
+            margin: 30px 0;
+        }
+
+        .confirmation-group label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.1em;
+            color: #2c3e50;
+            cursor: pointer;
+        }
+
+        .confirmation-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: transform 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        .btn-danger:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        @media (max-width: 768px) {
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/students_list" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Students List
+        </a>
+
+        <div class="header">
+            <h1><i class="fas fa-exclamation-triangle"></i> Clear Attendance History</h1>
+            <p>Permanently delete all attendance records</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="warning-container">
+            <div class="warning-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="warning-text">
+                <h2>⚠️ WARNING: This action cannot be undone!</h2>
+                <p>You are about to permanently delete all attendance history for all students.</p>
+                <p>This will remove all attendance records from the system.</p>
+            </div>
+
+            <div class="consequences-list">
+                <h4>What will be deleted:</h4>
+                <ul>
+                    <li>All attendance records for all students</li>
+                    <li>All historical attendance data</li>
+                    <li>All statistics and reports</li>
+                    <li>The attendance.json file will be removed</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <form method="POST" id="clearForm">
+                <div class="confirmation-group">
+                    <label>
+                        <input type="checkbox" id="confirmCheckbox" onchange="toggleSubmitButton()">
+                        I understand that this action is permanent and cannot be undone
+                    </label>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" name="confirm" value="yes" 
+                            class="btn btn-danger" id="submitBtn" disabled>
+                        <i class="fas fa-trash-alt"></i> Yes, Clear All History
+                    </button>
+                    <a href="/students_list" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleSubmitButton() {
+            const checkbox = document.getElementById('confirmCheckbox');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (checkbox.checked) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        // Additional confirmation on form submit
+        document.getElementById('clearForm').addEventListener('submit', function(e) {
+            if (!confirm('Are you absolutely sure you want to delete ALL attendance history? This cannot be undone!')) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

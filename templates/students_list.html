@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students List - RFID Attendance System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: transform 0.3s ease;
+            color: white;
+            font-weight: 500;
+        }
+
+        .clear-btn {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .students-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .section-header h2 {
+            margin-bottom: 10px;
+        }
+
+        .students-grid {
+            padding: 20px;
+        }
+
+        .student-row {
+            display: grid;
+            grid-template-columns: 60px 200px 1fr auto;
+            align-items: center;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            transition: background 0.3s ease;
+        }
+
+        .student-row:hover {
+            background: #f8f9fa;
+        }
+
+        .student-row:last-child {
+            border-bottom: none;
+        }
+
+        .roll-badge {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .rfid-uid {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+            color: #495057;
+            font-size: 0.9em;
+        }
+
+        .placeholder {
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .registered {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .edit-btn {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .edit-btn:hover {
+            background: #218838;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .highlight strong {
+            color: #856404;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+
+        .status-registered {
+            background-color: #28a745;
+        }
+
+        .status-placeholder {
+            background-color: #ffc107;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .alert-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        @media (max-width: 768px) {
+            .student-row {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+
+        <div class="header">
+            <h1><i class="fas fa-list"></i> RFID Students Management</h1>
+            <p>Manage student names and view RFID card mappings</p>
+        </div>
+
+        <div class="action-buttons">
+            <a href="/clear_history" class="action-btn clear-btn">
+                <i class="fas fa-trash-alt"></i> Clear All History
+            </a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="students-container">
+            <div class="section-header">
+                <h2>Students & RFID Card Mappings</h2>
+                <p>Current RFID UID assignments and student names</p>
+            </div>
+            
+            <div class="students-grid">
+                {% for uid, student_info in rfid_students.items() %}
+                <div class="student-row">
+                    <div class="roll-badge">{{ student_info.roll_number }}</div>
+                    <div class="student-name">{{ student_info.name }}</div>
+                    <div class="rfid-uid {% if uid.startswith('PLACEHOLDER') %}placeholder{% else %}registered{% endif %}">
+                        {{ uid }}
+                        <span class="status-indicator {% if uid.startswith('PLACEHOLDER') %}status-placeholder{% else %}status-registered{% endif %}"></span>
+                    </div>
+                    <a href="/edit_student/{{ uid }}" class="edit-btn">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> How the RFID System Works</h3>
+            <ol>
+                <li><strong>Scan Card:</strong> When an RFID card is scanned, the ESP32 reads the UID</li>
+                <li><strong>Send UID:</strong> The ESP32 sends the UID to the Flask server</li>
+                <li><strong>Lookup Student:</strong> Server looks up which student owns that UID</li>
+                <li><strong>Mark Attendance:</strong> If found, attendance is marked for that student</li>
+            </ol>
+            
+            <div class="highlight">
+                <strong>Current Setup:</strong> Cards with UIDs <code>AC49F905</code> and <code>62A3AE5C</code> 
+                are assigned to Student 1 and Student 2. Other slots show placeholder UIDs that need to be 
+                replaced with actual card UIDs.
+            </div>
+
+            <h3><i class="fas fa-cog"></i> To Add New RFID Cards</h3>
+            <ol>
+                <li><strong>Scan Card:</strong> Use the ESP32 to scan your new RFID card (check serial monitor for UID)</li>
+                <li><strong>Edit Student:</strong> Click "Edit" next to a placeholder entry</li>
+                <li><strong>Update Name:</strong> Change the student name from placeholder to actual name</li>
+                <li><strong>Update Code:</strong> Replace the placeholder UID in <code>app.py</code> with the actual UID</li>
+                <li><strong>Restart:</strong> Restart the Flask server to apply changes</li>
+            </ol>
+
+            <h3><i class="fas fa-microchip"></i> Card Information</h3>
+            <p><strong>Registered Cards:</strong> <span class="registered">Green UIDs</span> are actual RFID cards that are active</p>
+            <p><strong>Placeholder Cards:</strong> <span class="placeholder">Yellow UIDs</span> are placeholders waiting for real card UIDs</p>
+        </div>
+    </div>
+</body>
+</html>

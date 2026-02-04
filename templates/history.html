@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance History - RFID Attendance System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .date-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .date-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .date-header h2 {
+            font-size: 1.5em;
+        }
+
+        .date-stats {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .students-grid {
+            padding: 20px;
+            display: grid;
+            gap: 15px;
+        }
+
+        .student-entry {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .student-entry:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        .student-entry.first-entry {
+            border-left: 5px solid #27ae60;
+        }
+
+        .student-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .roll-badge {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .student-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .status-badge.present {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+        }
+
+        .status-badge.absent {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .movement-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .movement-stat {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .movement-stat .number {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .movement-stat .label {
+            font-size: 0.8em;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+
+        .movement-preview {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .movement-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        .movement-item.walk-in {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .movement-item.walk-out {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .movement-item i {
+            font-size: 0.8em;
+        }
+
+        .click-hint {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: #667eea;
+            font-size: 0.9em;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .no-data i {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .date-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .student-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .movement-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+
+        <div class="header">
+            <h1><i class="fas fa-history"></i> Attendance History</h1>
+            <p>Complete record of student attendance with walk-in/walk-out tracking</p>
+        </div>
+
+        {% if sorted_dates %}
+            {% for date in sorted_dates %}
+            <div class="date-section">
+                <div class="date-header">
+                    <h2><i class="fas fa-calendar-day"></i> {{ date }}</h2>
+                    <div class="date-stats">
+                        {{ history_by_date[date]|length }} student(s) present
+                    </div>
+                </div>
+                
+                <div class="students-grid">
+                    {% for entry in history_by_date[date] %}
+                    {% if entry.present %}
+                    <div class="student-entry {% if loop.first %}first-entry{% endif %}" 
+                         onclick="window.location.href='/student_movements/{{ date }}/{{ entry.student_key }}'">
+                        <div class="click-hint">
+                            <i class="fas fa-mouse-pointer"></i> Click for details
+                        </div>
+                        
+                        <div class="student-header">
+                            <div class="student-info">
+                                <div class="roll-badge">{{ entry.roll_number }}</div>
+                                <div class="student-name">{{ entry.name }}</div>
+                            </div>
+                            <div class="status-badge present">
+                                <i class="fas fa-check-circle"></i> Present
+                            </div>
+                        </div>
+                        
+                        <div class="movement-summary">
+                            <div class="movement-stat">
+                                <div class="number">{{ entry.first_entry }}</div>
+                                <div class="label">First Entry</div>
+                            </div>
+                            <div class="movement-stat">
+                                <div class="number">{{ entry.total_movements }}</div>
+                                <div class="label">Total Movements</div>
+                            </div>
+                            <div class="movement-stat">
+                                <div class="number">
+                                    {% if entry.movements %}
+                                        {{ entry.movements[-1].action|title }}
+                                    {% else %}
+                                        Unknown
+                                    {% endif %}
+                                </div>
+                                <div class="label">Last Action</div>
+                            </div>
+                            <div class="movement-stat">
+                                <div class="number">
+                                    {% if entry.movements %}
+                                        {{ entry.movements[-1].time }}
+                                    {% else %}
+                                        --:--:--
+                                    {% endif %}
+                                </div>
+                                <div class="label">Last Time</div>
+                            </div>
+                        </div>
+                        
+                        {% if entry.movements %}
+                        <div class="movement-preview">
+                            {% for movement in entry.movements[:5] %}
+                            <div class="movement-item {{ movement.action }}">
+                                {% if movement.action == 'walk-in' %}
+                                    <i class="fas fa-sign-in-alt"></i>
+                                {% else %}
+                                    <i class="fas fa-sign-out-alt"></i>
+                                {% endif %}
+                                {{ movement.time }}
+                            </div>
+                            {% endfor %}
+                            {% if entry.movements|length > 5 %}
+                            <div class="movement-item" style="background: #e9ecef; color: #6c757d;">
+                                +{{ entry.movements|length - 5 }} more...
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if history_by_date[date]|selectattr("present")|list|length == 0 %}
+                    <div class="no-data">
+                        <i class="fas fa-calendar-times"></i>
+                        <h3>No attendance recorded</h3>
+                        <p>No students were present on this date.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="date-section">
+            <div class="no-data">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>No attendance history available</h3>
+                <p>Start scanning RFID cards to build attendance history.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Add some interactivity
+        document.querySelectorAll('.student-entry').forEach(entry => {
+            entry.addEventListener('mouseenter', function() {
+                this.style.backgroundColor = '#e8f4fd';
+            });
+            
+            entry.addEventListener('mouseleave', function() {
+                this.style.backgroundColor = '#f8f9fa';
+            });
+        });
+    </script>
+</body>
+</html>

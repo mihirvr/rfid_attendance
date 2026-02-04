@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ student.name }} - Movement Details</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .header .date {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .header .status {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .status.present {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+        }
+
+        .status.absent {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .summary-stats {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+        .stat-item .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+        }
+
+        .stat-item .label {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .movements-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .movements-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .movements-header h2 {
+            margin-bottom: 10px;
+        }
+
+        .timeline {
+            padding: 30px;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 25px;
+            top: 50px;
+            height: calc(100% + 10px);
+            width: 2px;
+            background: #e9ecef;
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2em;
+            margin-right: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .timeline-icon.walk-in {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+        }
+
+        .timeline-icon.walk-out {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .timeline-content.first-entry {
+            border-left-color: #27ae60;
+            background: #d4edda;
+        }
+
+        .timeline-content h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .timeline-content .time {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .timeline-content .sequence {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .first-entry-badge {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .timeline-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .timeline-item::before {
+                display: none;
+            }
+            
+            .timeline-icon {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/attendance_history" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to History
+        </a>
+
+        <div class="header">
+            <h1><i class="fas fa-user"></i> {{ student.name }} (Roll {{ student.roll_number }})</h1>
+            <div class="date">{{ date }}</div>
+            <div class="status {% if present %}present{% else %}absent{% endif %}">
+                {% if present %}
+                    <i class="fas fa-check-circle"></i> Present
+                {% else %}
+                    <i class="fas fa-times-circle"></i> Absent
+                {% endif %}
+            </div>
+        </div>
+
+        {% if present %}
+        <div class="summary-stats">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="number">{{ total_movements }}</span>
+                    <div class="label">Total Movements</div>
+                </div>
+                <div class="stat-item">
+                    <span class="number">{{ first_entry }}</span>
+                    <div class="label">First Entry</div>
+                </div>
+                <div class="stat-item">
+                    <span class="number">
+                        {% if movements %}
+                            {{ movements[-1].action|title }}
+                        {% else %}
+                            Unknown
+                        {% endif %}
+                    </span>
+                    <div class="label">Last Action</div>
+                </div>
+                <div class="stat-item">
+                    <span class="number">
+                        {% if movements %}
+                            {{ movements[-1].time }}
+                        {% else %}
+                            --:--:--
+                        {% endif %}
+                    </span>
+                    <div class="label">Last Time</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="movements-container">
+            <div class="movements-header">
+                <h2><i class="fas fa-clock"></i> Movement Timeline</h2>
+                <p>Complete record of walk-ins and walk-outs for {{ date }}</p>
+            </div>
+            
+            <div class="timeline">
+                {% for movement in movements %}
+                <div class="timeline-item">
+                    <div class="timeline-icon {{ movement.action }}">
+                        {% if movement.action == 'walk-in' %}
+                            <i class="fas fa-sign-in-alt"></i>
+                        {% else %}
+                            <i class="fas fa-sign-out-alt"></i>
+                        {% endif %}
+                    </div>
+                    <div class="timeline-content {% if loop.first %}first-entry{% endif %}">
+                        <h4>
+                            {{ movement.action|title|replace('-', ' ') }}
+                            {% if loop.first %}
+                                <span class="first-entry-badge">Attendance Marked</span>
+                            {% endif %}
+                        </h4>
+                        <div class="time">{{ movement.time }}</div>
+                        <div class="sequence">Movement #{{ movement.sequence }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="movements-container">
+            <div class="movements-header">
+                <h2><i class="fas fa-info-circle"></i> No Activity</h2>
+                <p>{{ student.name }} was absent on {{ date }}</p>
+            </div>
+            <div style="text-align: center; padding: 40px; color: #6c757d;">
+                <i class="fas fa-calendar-times" style="font-size: 3em; margin-bottom: 20px;"></i>
+                <p>No movements recorded for this date.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
